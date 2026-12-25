@@ -2,59 +2,78 @@ import { useEffect, useState } from "react";
 import Swipe from "../components/Swipe";
 import "../styles/home.css";
 import RandomLoader from "../components/RandomLoader";
+import ScrapNotice from "../components/ScrapNotice";
+
+const URL = "https://stars-near-earth-api.enriquechavezr.com/getStars";
+
+// When Wikipedia limits the scraper, the API still answers 200 but most
+// systems come without images, so that response counts as empty too.
+function isEmptyResult(systems) {
+  if (!Array.isArray(systems)) return true;
+
+  const withImages = systems.filter(
+    (system) => system?.stars?.[0]?.images?.length > 0
+  );
+  return withImages.length === 0 || withImages.length < systems.length / 2;
+}
 
 export default function ScrapStars() {
-  const [loading, setLoading] = useState(false);
+  // "loading" | "success" | "empty" | "error"
+  const [status, setStatus] = useState("loading");
   const [systems, setSystems] = useState([]);
 
-  const URL = "https://stars-near-earth-api.enriquechavezr.com/getStars";
-
   useEffect(() => {
+    const controller = new AbortController();
+
     const fetchData = async () => {
-      // Evitar realizar una nueva solicitud si ya está en curso
-      if (loading) {
-        return;
-      }
-
-      if (systems.length > 0) {
-        return;
-      }
-
       try {
-        // Marcar que la solicitud está en curso
-        setLoading(true);
+        const response = await fetch(URL, { signal: controller.signal });
 
-        // Realizar la solicitud con fetch
-        const response = await fetch(`${URL}`);
-
-        // Verificar si la solicitud fue exitosa
         if (!response.ok) {
-          throw new Error("Error en la solicitud");
+          throw new Error(`Request failed with status ${response.status}`);
         }
 
-        // Convertir la respuesta a formato JSON
         const result = await response.json();
 
-        // Actualizar el estado con los datos obtenidos
+        if (isEmptyResult(result)) {
+          setStatus("empty");
+          return;
+        }
+
         setSystems(result);
+        setStatus("success");
       } catch (error) {
-        // Manejar errores y actualizar el estado de error si es necesario
-        console.log(error.message);
-      } finally {
-        // Marcar que la solicitud ha terminado, ya sea con éxito o con error
-        setLoading(false);
+        // The page was closed before the request finished
+        if (controller.signal.aborted) return;
+
+        console.error(error);
+        setStatus("error");
       }
     };
 
     document.title = "Stars Near Earth";
     fetchData();
+
+    return () => controller.abort();
   }, []);
 
   return (
     <div>
+      {status === "error" && (
+        <ScrapNotice
+          title="An error occurred"
+          message="The stars could not be scraped."
+        />
+      )}
+      {status === "empty" && (
+        <ScrapNotice
+          title="Stars unavailable"
+          message="Wikipedia may have limited the scraping for this tool."
+        />
+      )}
       <div id="title">
-        {loading && <RandomLoader />}
-        {!loading && <Swipe systems={systems} />}
+        {status === "loading" && <RandomLoader />}
+        {status === "success" && <Swipe systems={systems} />}
       </div>
       <div id="stars"></div>
       <div id="stars2"></div>

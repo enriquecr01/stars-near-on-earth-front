@@ -1,0 +1,47 @@
+.image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: min(75vw, 480px);
+  height: 45vh;
+  max-height: 290px;
+  margin: 20px;
+  border-radius: 10px;
+  background: #2b2a2c;
+}
+
+.image-spinner {
+  width: 56px;
+  height: 56px;
+  box-sizing: border-box;
+  border: 5px solid rgba(146, 148, 248, 0.25);
+  border-top-color: rgb(146, 148, 248);
+  border-radius: 50%;
+  animation: image-spin 1s linear infinite;
+}
+
+.image-error {
+  font-size: 1rem;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+}
+
+/* Keeps the image loading without taking space or showing it half drawn */
+.star-image-pending {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@keyframes image-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .image-spinner {
+    animation-duration: 4s;
+  }
+}

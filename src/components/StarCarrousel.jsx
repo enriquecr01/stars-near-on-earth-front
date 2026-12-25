@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { register } from "swiper/element/bundle";
 import Atropos from "atropos/react";
 import Sheet from "react-modal-sheet";
+import StarImage from "./StarImage";
 
 // Import Swiper styles
 import "swiper/css";
@@ -26,11 +27,8 @@ export default function StarCarrousel({ starImages = [], system }) {
                   className="atropos"
                   key={i}
                 >
-                  <img
-                    data-atropos-offset="-3"
-                    className="star-image"
-                    src={`${image.url}`}
-                    alt={`${image.description}`}
+                  <StarImage
+                    image={image}
                     onClick={() => {
                       setOpen(true);
                       setDescription(image.description);

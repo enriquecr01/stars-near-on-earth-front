@@ -1,0 +1,8 @@
+.scrap-notice {
+  flex-direction: column;
+  flex-wrap: nowrap;
+}
+
+.scrap-notice .container {
+  width: 100%;
+}
