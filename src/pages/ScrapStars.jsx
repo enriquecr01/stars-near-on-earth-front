@@ -6,17 +6,6 @@ import ScrapNotice from "../components/ScrapNotice";
 
 const URL = "https://stars-near-earth-api.enriquechavezr.com/getStars";
 
-// When Wikipedia limits the scraper, the API still answers 200 but most
-// systems come without images, so that response counts as empty too.
-function isEmptyResult(systems) {
-  if (!Array.isArray(systems)) return true;
-
-  const withImages = systems.filter(
-    (system) => system?.stars?.[0]?.images?.length > 0
-  );
-  return withImages.length === 0 || withImages.length < systems.length / 2;
-}
-
 export default function ScrapStars() {
   // "loading" | "success" | "empty" | "error"
   const [status, setStatus] = useState("loading");
@@ -35,7 +24,7 @@ export default function ScrapStars() {
 
         const result = await response.json();
 
-        if (isEmptyResult(result)) {
+        if (!Array.isArray(result) || result.length === 0) {
           setStatus("empty");
           return;
         }

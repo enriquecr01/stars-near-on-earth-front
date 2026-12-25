@@ -15,6 +15,13 @@ export default function StarCarrousel({ starImages = [], system }) {
 
   return (
     <div className="star-carrousel">
+      {!starImages?.length && (
+        <div className="image-placeholder no-images">
+          <span className="image-error">
+            No images received. Wikipedia may have limited the scraping.
+          </span>
+        </div>
+      )}
       <swiper-container direction="vertical" mousewheel="true" keyboard="true">
         {(starImages || []).map((image, i) => {
 

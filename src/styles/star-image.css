@@ -27,6 +27,11 @@
   -webkit-text-fill-color: #fff;
 }
 
+.no-images {
+  margin: 20px auto;
+  padding: 20px;
+}
+
 /* Keeps the image loading without taking space or showing it half drawn */
 .star-image-pending {
   position: absolute;
